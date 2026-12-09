@@ -48,7 +48,7 @@ export const SILENCE_PRESETS: Record<
   },
 };
 
-export type PracticeMode = 'dictation' | 'shadowing';
+export type PracticeMode = 'dictation' | 'shadowing' | 'full';
 
 export interface DictationSettings {
   playbackRate: number;
@@ -61,10 +61,17 @@ export interface ShadowingSettings {
   pauseMultiplier: number;
 }
 
+export interface FullLoopSettings {
+  playbackRate: number;
+  /** Pause in seconds before replaying the entire track from the start */
+  pauseSec: number;
+}
+
 export interface AppSettings {
   lastMode: PracticeMode;
   dictation: DictationSettings;
   shadowing: ShadowingSettings;
+  full: FullLoopSettings;
   googleClientId: string;
 }
 
@@ -77,6 +84,10 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   shadowing: {
     playbackRate: 1.0,
     pauseMultiplier: 1.2, // +20% by default
+  },
+  full: {
+    playbackRate: 1.0,
+    pauseSec: 1.5,
   },
   googleClientId: '',
 };

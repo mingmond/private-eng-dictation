@@ -44,9 +44,15 @@ export const WaveformView: React.FC<WaveformViewProps> = ({
 
     const activeSeg = segments[currentIndex];
     const accentBg =
-      mode === 'shadowing' ? 'rgba(16, 185, 129, 0.22)' : 'rgba(99, 102, 241, 0.25)';
-    const accentBar = mode === 'shadowing' ? '#34d399' : '#818cf8';
-    const accentCursor = mode === 'shadowing' ? '#10b981' : '#a5b4fc';
+      mode === 'shadowing'
+        ? 'rgba(16, 185, 129, 0.22)'
+        : mode === 'full'
+          ? 'rgba(14, 165, 233, 0.22)'
+          : 'rgba(99, 102, 241, 0.25)';
+    const accentBar =
+      mode === 'shadowing' ? '#34d399' : mode === 'full' ? '#38bdf8' : '#818cf8';
+    const accentCursor =
+      mode === 'shadowing' ? '#10b981' : mode === 'full' ? '#0ea5e9' : '#a5b4fc';
 
     // Highlight active segment region
     if (activeSeg) {

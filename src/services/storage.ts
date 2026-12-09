@@ -94,6 +94,7 @@ export function loadAppSettings(): AppSettings {
       ...parsed,
       dictation: { ...DEFAULT_APP_SETTINGS.dictation, ...parsed.dictation },
       shadowing: { ...DEFAULT_APP_SETTINGS.shadowing, ...parsed.shadowing },
+      full: { ...DEFAULT_APP_SETTINGS.full, ...parsed.full },
     };
   } catch {
     return { ...DEFAULT_APP_SETTINGS };

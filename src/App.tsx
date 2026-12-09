@@ -21,6 +21,7 @@ import {
   AudioTrackMeta,
   DEFAULT_SILENCE_CONFIG,
   DictationSettings,
+  FullLoopSettings,
   PracticeMode,
   ShadowingSettings,
   SilenceConfig,
@@ -237,6 +238,10 @@ export const App: React.FC = () => {
     updateSettings({ ...settings, shadowing });
   };
 
+  const handleFullSettingsChange = (full: FullLoopSettings) => {
+    updateSettings({ ...settings, full });
+  };
+
   if (activeTrack && activeAudioUrl) {
     return (
       <PlayerView
@@ -245,6 +250,7 @@ export const App: React.FC = () => {
         mode={settings.lastMode}
         dictationSettings={settings.dictation}
         shadowingSettings={settings.shadowing}
+        fullSettings={settings.full}
         isReSegmenting={isReSegmenting}
         onBack={() => {
           setActiveTrack(null);
@@ -256,6 +262,7 @@ export const App: React.FC = () => {
         onModeChange={handleModeChange}
         onDictationSettingsChange={handleDictationSettingsChange}
         onShadowingSettingsChange={handleShadowingSettingsChange}
+        onFullSettingsChange={handleFullSettingsChange}
         onIndexChange={handleIndexChange}
         onMergeWithNext={handleMergeWithNext}
         onReSegment={handleReSegment}
