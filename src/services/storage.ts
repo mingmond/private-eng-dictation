@@ -92,6 +92,7 @@ export function loadAppSettings(): AppSettings {
     return {
       ...DEFAULT_APP_SETTINGS,
       ...parsed,
+      googleClientId: parsed.googleClientId || DEFAULT_APP_SETTINGS.googleClientId,
       dictation: { ...DEFAULT_APP_SETTINGS.dictation, ...parsed.dictation },
       shadowing: { ...DEFAULT_APP_SETTINGS.shadowing, ...parsed.shadowing },
       full: { ...DEFAULT_APP_SETTINGS.full, ...parsed.full },

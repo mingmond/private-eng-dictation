@@ -75,6 +75,9 @@ export interface AppSettings {
   googleClientId: string;
 }
 
+export const DEFAULT_GOOGLE_CLIENT_ID =
+  '512653054101-k6ng9upjlvvj9aocl8krigaipethlkp9.apps.googleusercontent.com';
+
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   lastMode: 'dictation',
   dictation: {
@@ -89,7 +92,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     playbackRate: 1.0,
     pauseSec: 1.5,
   },
-  googleClientId: '',
+  googleClientId: DEFAULT_GOOGLE_CLIENT_ID,
 };
 
 export interface AudioTrackMeta {

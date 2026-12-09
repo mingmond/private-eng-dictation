@@ -36,7 +36,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   onClose,
 }) => {
   const [clientIdInput, setClientIdInput] = useState(clientId);
-  const [showGuide, setShowGuide] = useState(!clientId);
+  const [showAdvanced, setShowAdvanced] = useState(!clientId);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [tab, setTab] = useState<'my-drive' | 'shared'>('my-drive');
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>([
@@ -163,24 +163,15 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
           {!accessToken ? (
             <div className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Google OAuth Client ID（只存在你的瀏覽器本機）
-                </label>
-                <input
-                  type="text"
-                  value={clientIdInput}
-                  onChange={(e) => setClientIdInput(e.target.value)}
-                  placeholder="例如：123456789-xxxx.apps.googleusercontent.com"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
-                />
-              </div>
+              <p className="text-xs leading-relaxed text-slate-400">
+                點擊下方按鈕登入你的 Google 帳號（僅要求唯讀權限，不會更動雲端原檔），即可直接挑選「我的雲端硬碟」或「與我共用」裡的音檔。
+              </p>
 
               <button
                 type="button"
                 disabled={loading}
                 onClick={handleSignIn}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 py-3 text-sm font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-sky-950/50 hover:bg-sky-500 active:scale-[0.99] disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -195,29 +186,28 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
               <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
                 <button
                   type="button"
-                  onClick={() => setShowGuide((v) => !v)}
-                  className="flex w-full items-center justify-between text-xs font-medium text-slate-300"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  className="flex w-full items-center justify-between text-xs font-medium text-slate-400 hover:text-slate-200"
                 >
                   <span className="flex items-center gap-1.5">
                     <HelpCircle className="h-4 w-4 text-sky-400" />
-                    如何免費取得 Google Client ID？（約 5 分鐘）
+                    進階設定（檢視或更換 OAuth Client ID）
                   </span>
-                  <span className="text-slate-500">{showGuide ? '收起' : '展開'}</span>
+                  <span className="text-slate-500">{showAdvanced ? '收起' : '展開'}</span>
                 </button>
-                {showGuide && (
-                  <ol className="mt-3 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-400">
-                    <li>前往 Google Cloud Console 建立一個免費專案。</li>
-                    <li>在「API 和服務 → 程式庫」中啟用 <strong>Google Drive API</strong>。</li>
-                    <li>在「OAuth 同意畫面」選擇「外部」，並把自己加入「測試使用者」。</li>
-                    <li>
-                      在「憑證 → 建立憑證 → OAuth 用戶端 ID」選「網頁應用程式」，於「已授權的
-                      JavaScript 來源」填入目前網址：
-                      <code className="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-sky-300">
-                        {window.location.origin}
-                      </code>
-                    </li>
-                    <li>複製產生的 Client ID 貼到上方欄位即可使用。</li>
-                  </ol>
+                {showAdvanced && (
+                  <div className="mt-3 space-y-2.5">
+                    <label className="block text-[11px] text-slate-400">
+                      Google OAuth Client ID（已內建預設值，一般使用不需修改）
+                    </label>
+                    <input
+                      type="text"
+                      value={clientIdInput}
+                      onChange={(e) => setClientIdInput(e.target.value)}
+                      placeholder="例如：123456789-xxxx.apps.googleusercontent.com"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                    />
+                  </div>
                 )}
               </div>
             </div>
