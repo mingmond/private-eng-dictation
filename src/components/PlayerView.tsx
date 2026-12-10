@@ -297,7 +297,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 {isShadowing
                   ? `🔊 示範朗讀中 · 播完留 ${estimatedShadowWaitSec.toFixed(1)}s 跟讀`
                   : isFull
-                    ? `🔁 完整音檔自動循環播放中（結束停頓 ${fullSettings.pauseSec}s）`
+                    ? fullSettings.pauseSec === 0
+                      ? '🔁 完整音檔無縫循環中（支援鎖屏背景播放）'
+                      : `🔁 完整音檔自動循環播放中（結束停頓 ${fullSettings.pauseSec}s）`
                     : `🔊 單句循環中 · 句間停頓 ${dictationSettings.pauseSec}s`}
               </span>
               <span className="h-2 w-2 animate-pulse rounded-full bg-current" />

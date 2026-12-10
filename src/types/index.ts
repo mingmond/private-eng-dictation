@@ -90,7 +90,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   },
   full: {
     playbackRate: 1.0,
-    pauseSec: 1.5,
+    pauseSec: 0,
   },
   googleClientId: DEFAULT_GOOGLE_CLIENT_ID,
 };

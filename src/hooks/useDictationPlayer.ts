@@ -132,6 +132,7 @@ export function useDictationPlayer({
     audio.preload = 'auto';
     (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
     audio.playbackRate = playbackRate;
+    audio.loop = modeRef.current === 'full' && fullRef.current.pauseSec <= 0.05;
     audioRef.current = audio;
 
     const seg = segmentsRef.current[currentIndexRef.current];
@@ -156,6 +157,15 @@ export function useDictationPlayer({
       audioRef.current.playbackRate = playbackRate;
     }
   }, [playbackRate]);
+
+  // Enable native HTMLAudioElement loop for seamless (0s) full-track replay
+  // so playback continues uninterrupted even when the mobile screen is locked.
+  const isNativeFullLoop = mode === 'full' && fullSettings.pauseSec <= 0.05;
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.loop = isNativeFullLoop;
+    }
+  }, [isNativeFullLoop]);
 
   // Screen Wake Lock while playing or waiting
   const requestWakeLock = useCallback(async () => {
@@ -247,28 +257,32 @@ export function useDictationPlayer({
             }
           }
 
-          const hasEnded =
-            audio.ended ||
-            (Number.isFinite(audio.duration) && audio.duration > 0 && t >= audio.duration - 0.04);
+          // When native audio.loop is active (full mode with 0s pause), let the
+          // OS/browser media engine loop seamlessly without JS intervention.
+          if (!audio.loop) {
+            const hasEnded =
+              audio.ended ||
+              (Number.isFinite(audio.duration) && audio.duration > 0 && t >= audio.duration - 0.04);
 
-          if (hasEnded) {
-            audio.pause();
-            const waitSec = computeWaitSec(seg);
-            if (waitSec <= 0.05) {
-              audio.currentTime = 0;
-              setCurrentTime(0);
-              if (currentIndexRef.current !== 0) {
-                currentIndexRef.current = 0;
-                onIndexChangeRef.current(0, false);
+            if (hasEnded) {
+              audio.pause();
+              const waitSec = computeWaitSec(seg);
+              if (waitSec <= 0.05) {
+                audio.currentTime = 0;
+                setCurrentTime(0);
+                if (currentIndexRef.current !== 0) {
+                  currentIndexRef.current = 0;
+                  onIndexChangeRef.current(0, false);
+                }
+                void audio.play().catch(() => {});
+              } else {
+                waitStartRef.current = now;
+                waitDurationMsRef.current = waitSec * 1000;
+                setWaitTotalSec(waitSec);
+                setWaitRemainingSec(waitSec);
+                statusRef.current = 'waiting';
+                setStatus('waiting');
               }
-              void audio.play().catch(() => {});
-            } else {
-              waitStartRef.current = now;
-              waitDurationMsRef.current = waitSec * 1000;
-              setWaitTotalSec(waitSec);
-              setWaitRemainingSec(waitSec);
-              statusRef.current = 'waiting';
-              setStatus('waiting');
             }
           }
         } else if (seg) {
@@ -333,6 +347,7 @@ export function useDictationPlayer({
       setWaitTotalSec(0);
 
       audio.playbackRate = getActivePlaybackRate();
+      audio.loop = modeRef.current === 'full' && fullRef.current.pauseSec <= 0.05;
       audio.currentTime = Math.max(0, timeSec);
       setCurrentTime(audio.currentTime);
 
