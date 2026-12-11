@@ -54,9 +54,14 @@ export const FileListView: React.FC<FileListViewProps> = ({
             <Headphones className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-white">
-              英文聽寫與跟讀
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold tracking-tight text-white">
+                英文聽寫與跟讀
+              </h1>
+              <span className="rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                v{__APP_VERSION__}
+              </span>
+            </div>
             <p className="text-xs text-slate-400">
               自動靜音斷句 · 單句循環 · 盲按切下一句
             </p>
