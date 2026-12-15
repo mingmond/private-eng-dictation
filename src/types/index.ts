@@ -16,6 +16,8 @@ export interface SilenceConfig {
   minSilenceMs: number;
   /** Minimum segment duration; shorter fragments are merged with a neighbor (ms) */
   minSegmentMs: number;
+  /** Maximum segment duration; longer segments are split at the quietest valley (ms). 0 or undefined = unlimited */
+  maxSegmentMs?: number;
   /** Padding added before start and after end of each sentence (ms) */
   paddingMs: number;
 }
@@ -24,27 +26,51 @@ export const DEFAULT_SILENCE_CONFIG: SilenceConfig = {
   thresholdDb: -26,
   minSilenceMs: 500,
   minSegmentMs: 700,
+  maxSegmentMs: 12000,
   paddingMs: 150,
 };
 
 export const SILENCE_PRESETS: Record<
-  'relaxed' | 'standard' | 'strict',
+  'relaxed' | 'standard' | 'podcast' | 'strict',
   { label: string; description: string; config: SilenceConfig }
 > = {
   relaxed: {
     label: '寬鬆（較長句）',
     description: '停頓較久才切句，適合換氣較多的朗讀',
-    config: { thresholdDb: -30, minSilenceMs: 750, minSegmentMs: 1000, paddingMs: 180 },
+    config: {
+      thresholdDb: -30,
+      minSilenceMs: 750,
+      minSegmentMs: 1000,
+      maxSegmentMs: 0,
+      paddingMs: 180,
+    },
   },
   standard: {
-    label: '標準（推薦）',
-    description: '一般英文朗讀預設設定',
+    label: '標準（朗讀）',
+    description: '一般英文朗讀與教材預設設定',
     config: { ...DEFAULT_SILENCE_CONFIG },
+  },
+  podcast: {
+    label: 'Podcast（自然語速）',
+    description: '適合停頓短的訪談與自然口說，自動拆長句',
+    config: {
+      thresholdDb: -19,
+      minSilenceMs: 350,
+      minSegmentMs: 700,
+      maxSegmentMs: 10000,
+      paddingMs: 150,
+    },
   },
   strict: {
     label: '細切（較短句）',
     description: '較短停頓即切句，適合初學逐字聽寫',
-    config: { thresholdDb: -22, minSilenceMs: 350, minSegmentMs: 500, paddingMs: 120 },
+    config: {
+      thresholdDb: -22,
+      minSilenceMs: 350,
+      minSegmentMs: 500,
+      maxSegmentMs: 8000,
+      paddingMs: 120,
+    },
   },
 };
 

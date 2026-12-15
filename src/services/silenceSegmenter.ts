@@ -172,14 +172,71 @@ export class SilenceSegmenter implements AudioSegmenter {
       }
     }
 
+    // Split overly long segments at their lowest smoothed-energy valley
+    const maxSegSec = config.maxSegmentMs && config.maxSegmentMs > 0 ? config.maxSegmentMs / 1000 : 0;
+    let balanced = merged;
+
+    if (maxSegSec > 0 && merged.some((seg) => seg.end - seg.start > maxSegSec)) {
+      const minPiece = Math.max(minSegSec, Math.min(2.0, maxSegSec * 0.3));
+      // 5-frame (100ms) moving average RMS so we pick a genuine brief pause rather than a 20ms consonant dip
+      const smoothRms = new Float32Array(frameCount);
+      const radius = 2;
+      for (let i = 0; i < frameCount; i++) {
+        const lo = Math.max(0, i - radius);
+        const hi = Math.min(frameCount, i + radius + 1);
+        let sum = 0;
+        for (let j = lo; j < hi; j++) sum += rmsValues[j];
+        smoothRms[i] = sum / (hi - lo);
+      }
+
+      balanced = [];
+      for (const seg of merged) {
+        let curStart = seg.start;
+        const segEnd = seg.end;
+
+        while (segEnd - curStart > maxSegSec) {
+          const remaining = segEnd - curStart;
+          if (remaining < minPiece * 2) break;
+
+          let winStart = curStart + Math.max(minPiece, Math.min(maxSegSec * 0.35, remaining * 0.35));
+          let winEnd = Math.min(curStart + maxSegSec, segEnd - minPiece);
+          if (winEnd <= winStart) {
+            winStart = curStart + minPiece;
+            winEnd = segEnd - minPiece;
+          }
+
+          const f0 = Math.max(0, Math.round((winStart * 1000) / frameMs));
+          const f1 = Math.min(frameCount - 1, Math.round((winEnd * 1000) / frameMs));
+          if (f1 <= f0) break;
+
+          let bestFrame = f0;
+          let bestVal = smoothRms[f0];
+          for (let f = f0 + 1; f <= f1; f++) {
+            if (smoothRms[f] < bestVal) {
+              bestVal = smoothRms[f];
+              bestFrame = f;
+            }
+          }
+
+          const splitTime = (bestFrame * frameMs) / 1000;
+          if (splitTime <= curStart + 0.05 || splitTime >= segEnd - 0.05) break;
+
+          balanced.push({ start: curStart, end: splitTime });
+          curStart = splitTime;
+        }
+
+        balanced.push({ start: curStart, end: segEnd });
+      }
+    }
+
     // Apply padding safely without overlapping adjacent segments
     const padSec = config.paddingMs / 1000;
-    const padded: Segment[] = merged.map((seg, i) => {
-      const prevEnd = i > 0 ? merged[i - 1].end : 0;
-      const nextStart = i < merged.length - 1 ? merged[i + 1].start : duration;
+    const padded: Segment[] = balanced.map((seg, i) => {
+      const prevEnd = i > 0 ? balanced[i - 1].end : 0;
+      const nextStart = i < balanced.length - 1 ? balanced[i + 1].start : duration;
 
       const maxLeft = i > 0 ? (prevEnd + seg.start) / 2 : 0;
-      const maxRight = i < merged.length - 1 ? (seg.end + nextStart) / 2 : duration;
+      const maxRight = i < balanced.length - 1 ? (seg.end + nextStart) / 2 : duration;
 
       const start = Math.max(maxLeft, seg.start - padSec);
       const end = Math.min(maxRight, seg.end + padSec);

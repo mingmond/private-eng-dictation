@@ -17,7 +17,16 @@ export const SegmentSettingsModal: React.FC<SegmentSettingsModalProps> = ({
   onApply,
   onClose,
 }) => {
-  const [draft, setDraft] = useState<SilenceConfig>({ ...config });
+  const [draft, setDraft] = useState<SilenceConfig>({
+    ...config,
+    maxSegmentMs: config.maxSegmentMs ?? 0,
+  });
+
+  const maxSegSliderMax = 21000; // 21000 represents unlimited (stored as 0)
+  const maxSegSliderValue =
+    draft.maxSegmentMs && draft.maxSegmentMs > 0
+      ? Math.min(20000, Math.max(5000, draft.maxSegmentMs))
+      : maxSegSliderMax;
 
   const handleSubmit = async () => {
     await onApply(draft);
@@ -44,28 +53,33 @@ export const SegmentSettingsModal: React.FC<SegmentSettingsModalProps> = ({
 
         <p className="mb-4 text-xs text-slate-400">
           目前切分結果：<span className="font-semibold text-indigo-300">{segmentCount} 句</span>
-          。覺得切太碎可選「寬鬆」，切太長可選「細切」。
+          。自然訪談建議選「Podcast」，切太碎可選「寬鬆」，切太長可選「細切」。
         </p>
 
         {/* Presets */}
-        <div className="mb-5 grid grid-cols-3 gap-2">
+        <div className="mb-5 grid grid-cols-2 gap-2">
           {(Object.keys(SILENCE_PRESETS) as Array<keyof typeof SILENCE_PRESETS>).map((key) => {
             const preset = SILENCE_PRESETS[key];
             const isSelected =
               draft.thresholdDb === preset.config.thresholdDb &&
-              draft.minSilenceMs === preset.config.minSilenceMs;
+              draft.minSilenceMs === preset.config.minSilenceMs &&
+              draft.minSegmentMs === preset.config.minSegmentMs &&
+              (draft.maxSegmentMs ?? 0) === (preset.config.maxSegmentMs ?? 0);
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => setDraft({ ...preset.config })}
-                className={`rounded-xl border px-2.5 py-2.5 text-center text-xs font-medium transition ${
+                className={`rounded-xl border px-3 py-2 text-left transition ${
                   isSelected
                     ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200'
                     : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
                 }`}
               >
-                {preset.label}
+                <div className="text-xs font-medium">{preset.label}</div>
+                <div className="mt-0.5 text-[10px] leading-snug text-slate-400">
+                  {preset.description}
+                </div>
               </button>
             );
           })}
@@ -103,6 +117,29 @@ export const SegmentSettingsModal: React.FC<SegmentSettingsModalProps> = ({
               step={50}
               value={draft.minSilenceMs}
               onChange={(e) => setDraft({ ...draft, minSilenceMs: Number(e.target.value) })}
+              className="w-full accent-indigo-500"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 flex justify-between text-xs">
+              <span className="text-slate-300">最長句長上限（超長句自動找低音量處拆分）</span>
+              <span className="font-mono text-indigo-300">
+                {draft.maxSegmentMs && draft.maxSegmentMs > 0
+                  ? `${Math.round(draft.maxSegmentMs / 1000)} 秒`
+                  : '不限制'}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={5000}
+              max={maxSegSliderMax}
+              step={1000}
+              value={maxSegSliderValue}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setDraft({ ...draft, maxSegmentMs: val >= maxSegSliderMax ? 0 : val });
+              }}
               className="w-full accent-indigo-500"
             />
           </div>
